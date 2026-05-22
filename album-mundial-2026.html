@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Álbum 2026">
+<title>Álbum Mundial 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #f59e0b;
+    --accent2: #10b981;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overscroll-behavior: none; }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .app-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; color: var(--accent); line-height: 1; }
+  .app-sub { font-size: 11px; color: var(--text2); letter-spacing: 0.5px; margin-top: 1px; }
+  .export-btn { background: transparent; border: 1px solid var(--border); color: var(--text2); padding: 6px 12px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; }
+  .export-btn:active { background: var(--surface2); }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--surface2); border-radius: 10px; padding: 8px 10px; text-align: center; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; line-height: 1; }
+  .stat-val.tengo { color: var(--accent2); }
+  .stat-val.faltan { color: var(--accent); }
+  .stat-val.pct { color: var(--text); }
+  .stat-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* PROGRESS */
+  .prog-wrap { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* MAIN */
+  .main { padding: 16px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: var(--surface); border-radius: 10px; padding: 4px; }
+  .tab { flex: 1; text-align: center; padding: 8px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); border: none; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .tab.active { background: var(--surface2); color: var(--text); }
+
+  /* INPUT SECTION */
+  .input-section { display: none; }
+  .input-section.visible { display: block; }
+  .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+  .cod-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0 14px; height: 48px; border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none;
+    text-transform: uppercase;
+  }
+  .cod-input:focus { border-color: var(--accent); }
+  .cod-input::placeholder { color: var(--text2); text-transform: none; }
+  .consultar-btn {
+    background: var(--accent); color: #000; border: none; height: 48px; padding: 0 18px;
+    border-radius: var(--radius); font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    letter-spacing: 1px; cursor: pointer; white-space: nowrap;
+  }
+  .consultar-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* RESULT */
+  .result { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; display: none; }
+  .result.necesitas { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); }
+  .result.repetida  { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); }
+  .result.noexiste  { background: rgba(239,68,68,0.12);  border: 1px solid rgba(239,68,68,0.3); }
+  .result.registrada{ background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5); }
+  .result-cod { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; margin-bottom: 2px; }
+  .result-msg { font-size: 13px; color: var(--text2); }
+
+  /* CONFIRM BUTTONS */
+  .confirm-row { display: none; gap: 8px; margin-bottom: 12px; }
+  .confirm-row.visible { display: flex; }
+  .btn-si { flex: 1; background: var(--accent2); color: #fff; border: none; height: 44px; border-radius: var(--radius); font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1px; cursor: pointer; }
+  .btn-no { flex: 1; background: var(--surface2); color: var(--text2); border: 1px solid var(--border); height: 44px; border-radius: var(--radius); font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1px; cursor: pointer; }
+  .btn-si:active, .btn-no:active { opacity: 0.8; transform: scale(0.98); }
+
+  /* LOG */
+  .log-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+  .log-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface); border-radius: 8px; font-size: 13px; }
+  .log-cod { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 0.5px; }
+  .log-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-reg { background: rgba(16,185,129,0.2); color: var(--accent2); }
+  .badge-rep { background: rgba(245,158,11,0.2); color: var(--accent); }
+  .badge-desc { background: rgba(148,163,184,0.15); color: var(--text2); }
+
+  /* PAÍSES SECTION */
+  .paises-section { display: none; }
+  .paises-section.visible { display: block; }
+  .pais-search { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0 14px; height: 42px; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; margin-bottom: 12px; }
+  .pais-search:focus { border-color: var(--accent); }
+  .paises-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pais-card { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); cursor: pointer; transition: border-color 0.2s; }
+  .pais-card:active { border-color: var(--accent); }
+  .pais-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .pais-name { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 0.5px; }
+  .pais-count { font-size: 11px; color: var(--text2); }
+  .mini-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--accent2); border-radius: 2px; }
+  .pais-card.completo .pais-name { color: var(--accent2); }
+  .pais-card.completo { border-color: rgba(16,185,129,0.3); }
+
+  /* DETALLE PAÍS */
+  .detalle-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; backdrop-filter: blur(4px); }
+  .detalle-overlay.visible { display: flex; align-items: flex-end; }
+  .detalle-sheet { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; padding: 20px; max-height: 80vh; overflow-y: auto; }
+  .detalle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .detalle-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; }
+  .detalle-close { background: var(--surface2); border: none; color: var(--text2); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cromos-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .cromo-pill { height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); transition: all 0.15s; }
+  .cromo-pill.tengo { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: var(--accent2); }
+  .cromo-pill:active { transform: scale(0.95); }
+
+  /* FALTANTES */
+  .faltantes-section { display: none; }
+  .faltantes-section.visible { display: block; }
+  .faltante-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--surface); border-radius: 10px; margin-bottom: 6px; }
+  .faltante-cod { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 0.5px; }
+  .faltante-pais { font-size: 12px; color: var(--text2); }
+  .faltantes-empty { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">⚽ Álbum Mundial 2026</div>
+      <div class="app-sub">REGISTRO DE CROMOS</div>
+    </div>
+    <button class="export-btn" onclick="exportar()">↓ CSV</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val tengo" id="sT">—</div><div class="stat-lbl">Tengo</div></div>
+    <div class="stat"><div class="stat-val faltan" id="sF">—</div><div class="stat-lbl">Faltan</div></div>
+    <div class="stat"><div class="stat-val pct" id="sP">—</div><div class="stat-lbl">Progreso</div></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+</div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('registrar')">Registrar</button>
+    <button class="tab" onclick="setTab('paises')">Por país</button>
+    <button class="tab" onclick="setTab('faltantes')">Faltantes</button>
+  </div>
+
+  <!-- TAB: REGISTRAR -->
+  <div class="input-section visible" id="tab-registrar">
+    <div class="input-group">
+      <input class="cod-input" id="codInput" type="text" placeholder="Ej: ARG_5" autocomplete="off" autocorrect="off" spellcheck="false" />
+      <button class="consultar-btn" onclick="consultar()">IR</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div class="result-cod" id="rCod"></div>
+      <div class="result-msg" id="rMsg"></div>
+    </div>
+
+    <div class="confirm-row" id="confirmRow">
+      <button class="btn-si" onclick="confirmar()">✓ Registrar</button>
+      <button class="btn-no" onclick="descartar()">✗ Ahora no</button>
+    </div>
+
+    <div id="logWrap" style="display:none">
+      <div class="log-title">Historial sesión</div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+
+  <!-- TAB: PAÍSES -->
+  <div class="paises-section" id="tab-paises">
+    <input class="pais-search" id="paisSearch" type="text" placeholder="Buscar país..." oninput="filtrarPaises()" autocorrect="off" spellcheck="false" />
+    <div class="paises-grid" id="paisesGrid"></div>
+  </div>
+
+  <!-- TAB: FALTANTES -->
+  <div class="faltantes-section" id="tab-faltantes">
+    <div id="faltantesList"></div>
+  </div>
+</div>
+
+<!-- DETALLE PAÍS -->
+<div class="detalle-overlay" id="detalleOverlay" onclick="cerrarDetalle(event)">
+  <div class="detalle-sheet">
+    <div class="detalle-header">
+      <div>
+        <div class="detalle-title" id="detallePais"></div>
+        <div style="font-size:12px;color:var(--text2)" id="detalleCount"></div>
+      </div>
+      <button class="detalle-close" onclick="cerrarDetalleBtn()">✕</button>
+    </div>
+    <div class="cromos-grid" id="cromosGrid"></div>
+  </div>
+</div>
+
+<script>
+const BASE = {"ALG_1":0,"ALG_2":0,"ALG_3":0,"ALG_4":0,"ALG_5":0,"ALG_6":0,"ALG_7":0,"ALG_8":0,"ALG_9":0,"ALG_10":0,"ALG_11":0,"ALG_12":0,"ALG_13":0,"ALG_14":0,"ALG_15":0,"ALG_16":0,"ALG_17":0,"ALG_18":0,"ALG_19":0,"ALG_20":0,"ARG_1":1,"ARG_2":0,"ARG_3":0,"ARG_4":0,"ARG_5":0,"ARG_6":0,"ARG_7":0,"ARG_8":0,"ARG_9":1,"ARG_10":1,"ARG_11":0,"ARG_12":0,"ARG_13":1,"ARG_14":0,"ARG_15":0,"ARG_16":0,"ARG_17":0,"ARG_18":1,"ARG_19":0,"ARG_20":0,"AUS_1":0,"AUS_2":0,"AUS_3":1,"AUS_4":0,"AUS_5":0,"AUS_6":0,"AUS_7":0,"AUS_8":0,"AUS_9":0,"AUS_10":0,"AUS_11":1,"AUS_12":1,"AUS_13":0,"AUS_14":0,"AUS_15":0,"AUS_16":0,"AUS_17":0,"AUS_18":0,"AUS_19":0,"AUS_20":0,"AUT_1":0,"AUT_2":0,"AUT_3":0,"AUT_4":0,"AUT_5":0,"AUT_6":1,"AUT_7":0,"AUT_8":0,"AUT_9":1,"AUT_10":1,"AUT_11":0,"AUT_12":0,"AUT_13":0,"AUT_14":1,"AUT_15":0,"AUT_16":0,"AUT_17":0,"AUT_18":1,"AUT_19":0,"AUT_20":0,"BEL_1":0,"BEL_2":0,"BEL_3":1,"BEL_4":0,"BEL_5":0,"BEL_6":1,"BEL_7":1,"BEL_8":0,"BEL_9":0,"BEL_10":0,"BEL_11":0,"BEL_12":0,"BEL_13":0,"BEL_14":0,"BEL_15":0,"BEL_16":0,"BEL_17":1,"BEL_18":0,"BEL_19":0,"BEL_20":0,"BIH_1":0,"BIH_2":0,"BIH_3":0,"BIH_4":0,"BIH_5":0,"BIH_6":0,"BIH_7":0,"BIH_8":0,"BIH_9":0,"BIH_10":0,"BIH_11":0,"BIH_12":0,"BIH_13":0,"BIH_14":0,"BIH_15":0,"BIH_16":0,"BIH_17":0,"BIH_18":0,"BIH_19":0,"BIH_20":0,"BRA_1":0,"BRA_2":0,"BRA_3":0,"BRA_4":0,"BRA_5":0,"BRA_6":0,"BRA_7":0,"BRA_8":0,"BRA_9":0,"BRA_10":0,"BRA_11":1,"BRA_12":0,"BRA_13":0,"BRA_14":0,"BRA_15":1,"BRA_16":0,"BRA_17":0,"BRA_18":0,"BRA_19":0,"BRA_20":0,"CAN_1":0,"CAN_2":0,"CAN_3":0,"CAN_4":0,"CAN_5":0,"CAN_6":0,"CAN_7":0,"CAN_8":0,"CAN_9":0,"CAN_10":1,"CAN_11":0,"CAN_12":0,"CAN_13":0,"CAN_14":0,"CAN_15":0,"CAN_16":0,"CAN_17":0,"CAN_18":1,"CAN_19":1,"CAN_20":1,"CIV_1":0,"CIV_2":0,"CIV_3":0,"CIV_4":0,"CIV_5":0,"CIV_6":0,"CIV_7":0,"CIV_8":0,"CIV_9":1,"CIV_10":0,"CIV_11":0,"CIV_12":0,"CIV_13":0,"CIV_14":1,"CIV_15":1,"CIV_16":0,"CIV_17":0,"CIV_18":0,"CIV_19":0,"CIV_20":0,"COD_1":0,"COD_2":0,"COD_3":0,"COD_4":1,"COD_5":0,"COD_6":0,"COD_7":0,"COD_8":0,"COD_9":0,"COD_10":0,"COD_11":1,"COD_12":0,"COD_13":0,"COD_14":0,"COD_15":0,"COD_16":1,"COD_17":0,"COD_18":0,"COD_19":0,"COD_20":1,"COL_1":0,"COL_2":0,"COL_3":0,"COL_4":0,"COL_5":0,"COL_6":0,"COL_7":0,"COL_8":1,"COL_9":0,"COL_10":0,"COL_11":1,"COL_12":1,"COL_13":0,"COL_14":0,"COL_15":0,"COL_16":1,"COL_17":1,"COL_18":0,"COL_19":0,"COL_20":0,"CPV_1":0,"CPV_2":1,"CPV_3":0,"CPV_4":0,"CPV_5":0,"CPV_6":0,"CPV_7":0,"CPV_8":0,"CPV_9":0,"CPV_10":1,"CPV_11":0,"CPV_12":0,"CPV_13":0,"CPV_14":1,"CPV_15":0,"CPV_16":0,"CPV_17":0,"CPV_18":0,"CPV_19":0,"CPV_20":0,"CRO_1":0,"CRO_2":0,"CRO_3":0,"CRO_4":1,"CRO_5":0,"CRO_6":0,"CRO_7":0,"CRO_8":0,"CRO_9":0,"CRO_10":0,"CRO_11":0,"CRO_12":0,"CRO_13":0,"CRO_14":0,"CRO_15":0,"CRO_16":0,"CRO_17":0,"CRO_18":0,"CRO_19":0,"CRO_20":1,"CUW_1":0,"CUW_2":0,"CUW_3":0,"CUW_4":0,"CUW_5":0,"CUW_6":0,"CUW_7":0,"CUW_8":0,"CUW_9":0,"CUW_10":0,"CUW_11":0,"CUW_12":1,"CUW_13":0,"CUW_14":0,"CUW_15":0,"CUW_16":0,"CUW_17":0,"CUW_18":0,"CUW_19":0,"CUW_20":0,"CZE_1":0,"CZE_2":0,"CZE_3":0,"CZE_4":0,"CZE_5":0,"CZE_6":0,"CZE_7":0,"CZE_8":0,"CZE_9":0,"CZE_10":0,"CZE_11":0,"CZE_12":0,"CZE_13":0,"CZE_14":0,"CZE_15":0,"CZE_16":0,"CZE_17":0,"CZE_18":1,"CZE_19":0,"CZE_20":0,"ECU_1":1,"ECU_2":0,"ECU_3":0,"ECU_4":0,"ECU_5":0,"ECU_6":0,"ECU_7":0,"ECU_8":1,"ECU_9":0,"ECU_10":1,"ECU_11":0,"ECU_12":0,"ECU_13":0,"ECU_14":0,"ECU_15":0,"ECU_16":0,"ECU_17":0,"ECU_18":0,"ECU_19":0,"ECU_20":0,"EGY_1":0,"EGY_2":0,"EGY_3":0,"EGY_4":0,"EGY_5":0,"EGY_6":0,"EGY_7":0,"EGY_8":1,"EGY_9":0,"EGY_10":1,"EGY_11":0,"EGY_12":0,"EGY_13":0,"EGY_14":0,"EGY_15":0,"EGY_16":0,"EGY_17":0,"EGY_18":0,"EGY_19":0,"EGY_20":0,"ENG_1":0,"ENG_2":1,"ENG_3":0,"ENG_4":0,"ENG_5":0,"ENG_6":0,"ENG_7":0,"ENG_8":0,"ENG_9":0,"ENG_10":0,"ENG_11":1,"ENG_12":0,"ENG_13":0,"ENG_14":0,"ENG_15":0,"ENG_16":0,"ENG_17":1,"ENG_18":0,"ENG_19":0,"ENG_20":0,"ESP_1":0,"ESP_2":1,"ESP_3":0,"ESP_4":0,"ESP_5":1,"ESP_6":1,"ESP_7":0,"ESP_8":0,"ESP_9":0,"ESP_10":1,"ESP_11":0,"ESP_12":0,"ESP_13":0,"ESP_14":1,"ESP_15":0,"ESP_16":0,"ESP_17":0,"ESP_18":1,"ESP_19":0,"ESP_20":0,"FRA_1":0,"FRA_2":1,"FRA_3":1,"FRA_4":0,"FRA_5":0,"FRA_6":0,"FRA_7":0,"FRA_8":0,"FRA_9":0,"FRA_10":0,"FRA_11":0,"FRA_12":0,"FRA_13":0,"FRA_14":0,"FRA_15":0,"FRA_16":0,"FRA_17":0,"FRA_18":0,"FRA_19":0,"FRA_20":0,"GER_1":0,"GER_2":0,"GER_3":0,"GER_4":0,"GER_5":0,"GER_6":1,"GER_7":0,"GER_8":0,"GER_9":0,"GER_10":1,"GER_11":0,"GER_12":0,"GER_13":0,"GER_14":0,"GER_15":0,"GER_16":0,"GER_17":0,"GER_18":0,"GER_19":1,"GER_20":0,"GHA_1":0,"GHA_2":0,"GHA_3":0,"GHA_4":1,"GHA_5":0,"GHA_6":0,"GHA_7":0,"GHA_8":1,"GHA_9":0,"GHA_10":0,"GHA_11":0,"GHA_12":0,"GHA_13":0,"GHA_14":0,"GHA_15":0,"GHA_16":0,"GHA_17":0,"GHA_18":0,"GHA_19":1,"GHA_20":0,"HAI_1":0,"HAI_2":1,"HAI_3":0,"HAI_4":1,"HAI_5":0,"HAI_6":0,"HAI_7":0,"HAI_8":0,"HAI_9":1,"HAI_10":0,"HAI_11":0,"HAI_12":0,"HAI_13":0,"HAI_14":0,"HAI_15":0,"HAI_16":1,"HAI_17":0,"HAI_18":0,"HAI_19":0,"HAI_20":0,"IRN_1":0,"IRN_2":0,"IRN_3":0,"IRN_4":0,"IRN_5":0,"IRN_6":0,"IRN_7":0,"IRN_8":0,"IRN_9":0,"IRN_10":0,"IRN_11":1,"IRN_12":0,"IRN_13":0,"IRN_14":1,"IRN_15":1,"IRN_16":1,"IRN_17":0,"IRN_18":0,"IRN_19":1,"IRN_20":1,"IRQ_1":0,"IRQ_2":0,"IRQ_3":1,"IRQ_4":0,"IRQ_5":0,"IRQ_6":0,"IRQ_7":0,"IRQ_8":0,"IRQ_9":0,"IRQ_10":0,"IRQ_11":0,"IRQ_12":0,"IRQ_13":0,"IRQ_14":0,"IRQ_15":0,"IRQ_16":0,"IRQ_17":0,"IRQ_18":0,"IRQ_19":0,"IRQ_20":0,"JOR_1":0,"JOR_2":1,"JOR_3":0,"JOR_4":1,"JOR_5":0,"JOR_6":0,"JOR_7":0,"JOR_8":0,"JOR_9":1,"JOR_10":0,"JOR_11":0,"JOR_12":0,"JOR_13":0,"JOR_14":1,"JOR_15":0,"JOR_16":0,"JOR_17":0,"JOR_18":1,"JOR_19":0,"JOR_20":0,"JPN_1":0,"JPN_2":0,"JPN_3":0,"JPN_4":0,"JPN_5":0,"JPN_6":0,"JPN_7":1,"JPN_8":0,"JPN_9":0,"JPN_10":0,"JPN_11":1,"JPN_12":0,"JPN_13":0,"JPN_14":0,"JPN_15":0,"JPN_16":0,"JPN_17":0,"JPN_18":0,"JPN_19":0,"JPN_20":0,"KOR_1":0,"KOR_2":0,"KOR_3":0,"KOR_4":0,"KOR_5":1,"KOR_6":0,"KOR_7":0,"KOR_8":0,"KOR_9":0,"KOR_10":0,"KOR_11":1,"KOR_12":0,"KOR_13":0,"KOR_14":0,"KOR_15":0,"KOR_16":0,"KOR_17":0,"KOR_18":0,"KOR_19":0,"KOR_20":0,"KSA_1":0,"KSA_2":0,"KSA_3":0,"KSA_4":0,"KSA_5":0,"KSA_6":0,"KSA_7":0,"KSA_8":0,"KSA_9":0,"KSA_10":0,"KSA_11":0,"KSA_12":0,"KSA_13":0,"KSA_14":0,"KSA_15":0,"KSA_16":0,"KSA_17":0,"KSA_18":0,"KSA_19":0,"KSA_20":0,"MARR_1":0,"MARR_2":0,"MARR_3":0,"MARR_4":0,"MARR_5":0,"MARR_6":0,"MARR_7":0,"MARR_8":0,"MARR_9":0,"MARR_10":0,"MARR_11":0,"MARR_12":0,"MARR_13":0,"MARR_14":0,"MARR_15":1,"MARR_16":0,"MARR_17":0,"MARR_18":0,"MARR_19":0,"MARR_20":0,"MEX_1":0,"MEX_2":0,"MEX_3":0,"MEX_4":0,"MEX_5":0,"MEX_6":0,"MEX_7":0,"MEX_8":0,"MEX_9":0,"MEX_10":0,"MEX_11":0,"MEX_12":0,"MEX_13":0,"MEX_14":0,"MEX_15":0,"MEX_16":0,"MEX_17":0,"MEX_18":0,"MEX_19":0,"MEX_20":1,"NED_1":1,"NED_2":0,"NED_3":0,"NED_4":0,"NED_5":0,"NED_6":0,"NED_7":0,"NED_8":0,"NED_9":0,"NED_10":1,"NED_11":0,"NED_12":0,"NED_13":0,"NED_14":0,"NED_15":1,"NED_16":0,"NED_17":0,"NED_18":1,"NED_19":0,"NED_20":1,"NOR_1":0,"NOR_2":0,"NOR_3":0,"NOR_4":0,"NOR_5":0,"NOR_6":0,"NOR_7":0,"NOR_8":0,"NOR_9":1,"NOR_10":0,"NOR_11":0,"NOR_12":0,"NOR_13":0,"NOR_14":0,"NOR_15":0,"NOR_16":1,"NOR_17":0,"NOR_18":1,"NOR_19":0,"NOR_20":1,"NZL_1":0,"NZL_2":0,"NZL_3":0,"NZL_4":0,"NZL_5":1,"NZL_6":0,"NZL_7":0,"NZL_8":0,"NZL_9":1,"NZL_10":0,"NZL_11":0,"NZL_12":0,"NZL_13":0,"NZL_14":0,"NZL_15":0,"NZL_16":0,"NZL_17":0,"NZL_18":0,"NZL_19":0,"NZL_20":0,"PAN_1":0,"PAN_2":0,"PAN_3":0,"PAN_4":0,"PAN_5":0,"PAN_6":0,"PAN_7":0,"PAN_8":0,"PAN_9":0,"PAN_10":0,"PAN_11":0,"PAN_12":0,"PAN_13":0,"PAN_14":0,"PAN_15":0,"PAN_16":0,"PAN_17":0,"PAN_18":0,"PAN_19":0,"PAN_20":0,"PAR_1":0,"PAR_2":0,"PAR_3":0,"PAR_4":0,"PAR_5":0,"PAR_6":0,"PAR_7":1,"PAR_8":0,"PAR_9":1,"PAR_10":0,"PAR_11":0,"PAR_12":0,"PAR_13":0,"PAR_14":1,"PAR_15":0,"PAR_16":0,"PAR_17":0,"PAR_18":1,"PAR_19":0,"PAR_20":0,"POR_1":1,"POR_2":0,"POR_3":1,"POR_4":0,"POR_5":0,"POR_6":0,"POR_7":0,"POR_8":1,"POR_9":0,"POR_10":0,"POR_11":0,"POR_12":0,"POR_13":0,"POR_14":0,"POR_15":0,"POR_16":0,"POR_17":0,"POR_18":0,"POR_19":0,"POR_20":0,"QAT_1":0,"QAT_2":1,"QAT_3":0,"QAT_4":0,"QAT_5":0,"QAT_6":1,"QAT_7":0,"QAT_8":0,"QAT_9":0,"QAT_10":1,"QAT_11":0,"QAT_12":0,"QAT_13":0,"QAT_14":0,"QAT_15":1,"QAT_16":0,"QAT_17":0,"QAT_18":0,"QAT_19":1,"QAT_20":1,"RSA_1":0,"RSA_2":0,"RSA_3":0,"RSA_4":0,"RSA_5":0,"RSA_6":0,"RSA_7":0,"RSA_8":0,"RSA_9":0,"RSA_10":0,"RSA_11":0,"RSA_12":0,"RSA_13":0,"RSA_14":0,"RSA_15":0,"RSA_16":0,"RSA_17":0,"RSA_18":0,"RSA_19":0,"RSA_20":0,"SCO_1":1,"SCO_2":0,"SCO_3":0,"SCO_4":0,"SCO_5":1,"SCO_6":0,"SCO_7":0,"SCO_8":1,"SCO_9":1,"SCO_10":0,"SCO_11":0,"SCO_12":1,"SCO_13":0,"SCO_14":1,"SCO_15":0,"SCO_16":0,"SCO_17":0,"SCO_18":1,"SCO_19":0,"SCO_20":0,"SEN_1":0,"SEN_2":0,"SEN_3":0,"SEN_4":0,"SEN_5":0,"SEN_6":1,"SEN_7":0,"SEN_8":0,"SEN_9":0,"SEN_10":0,"SEN_11":0,"SEN_12":0,"SEN_13":0,"SEN_14":0,"SEN_15":0,"SEN_16":0,"SEN_17":0,"SEN_18":0,"SEN_19":0,"SEN_20":0,"SUI_1":0,"SUI_2":0,"SUI_3":0,"SUI_4":0,"SUI_5":0,"SUI_6":0,"SUI_7":0,"SUI_8":0,"SUI_9":0,"SUI_10":0,"SUI_11":1,"SUI_12":0,"SUI_13":0,"SUI_14":0,"SUI_15":0,"SUI_16":1,"SUI_17":0,"SUI_18":1,"SUI_19":0,"SUI_20":0,"SWE_1":0,"SWE_2":0,"SWE_3":0,"SWE_4":0,"SWE_5":0,"SWE_6":0,"SWE_7":0,"SWE_8":0,"SWE_9":0,"SWE_10":0,"SWE_11":0,"SWE_12":0,"SWE_13":0,"SWE_14":0,"SWE_15":0,"SWE_16":0,"SWE_17":0,"SWE_18":0,"SWE_19":0,"SWE_20":0,"TUN_1":0,"TUN_2":0,"TUN_3":1,"TUN_4":0,"TUN_5":0,"TUN_6":0,"TUN_7":1,"TUN_8":0,"TUN_9":1,"TUN_10":0,"TUN_11":0,"TUN_12":0,"TUN_13":0,"TUN_14":0,"TUN_15":0,"TUN_16":1,"TUN_17":0,"TUN_18":0,"TUN_19":0,"TUN_20":0,"TUR_1":0,"TUR_2":0,"TUR_3":0,"TUR_4":0,"TUR_5":0,"TUR_6":0,"TUR_7":0,"TUR_8":0,"TUR_9":0,"TUR_10":0,"TUR_11":0,"TUR_12":0,"TUR_13":0,"TUR_14":0,"TUR_15":0,"TUR_16":0,"TUR_17":0,"TUR_18":0,"TUR_19":0,"TUR_20":0,"URU_1":0,"URU_2":0,"URU_3":0,"URU_4":0,"URU_5":0,"URU_6":0,"URU_7":0,"URU_8":0,"URU_9":0,"URU_10":0,"URU_11":0,"URU_12":0,"URU_13":0,"URU_14":0,"URU_15":0,"URU_16":0,"URU_17":0,"URU_18":0,"URU_19":0,"URU_20":0,"USA_1":0,"USA_2":0,"USA_3":1,"USA_4":0,"USA_5":0,"USA_6":1,"USA_7":1,"USA_8":0,"USA_9":0,"USA_10":0,"USA_11":0,"USA_12":0,"USA_13":0,"USA_14":0,"USA_15":0,"USA_16":0,"USA_17":0,"USA_18":0,"USA_19":0,"USA_20":0,"UZB_1":0,"UZB_2":0,"UZB_3":0,"UZB_4":0,"UZB_5":0,"UZB_6":0,"UZB_7":0,"UZB_8":0,"UZB_9":0,"UZB_10":0,"UZB_11":0,"UZB_12":0,"UZB_13":0,"UZB_14":0,"UZB_15":0,"UZB_16":0,"UZB_17":0,"UZB_18":1,"UZB_19":0,"UZB_20":1,"FWC_1":0,"FWC_2":1,"FWC_3":0,"FWC_4":0,"FWC_5":0,"FWC_6":0,"FWC_7":0,"FWC_8":1,"FWC_9":0,"FWC_10":0,"FWC_11":0,"FWC_12":0,"FWC_13":0,"FWC_14":1,"FWC_15":0,"FWC_16":0,"FWC_17":0,"FWC_18":0,"FWC_19":0,"CC_1":0,"CC_2":0,"CC_3":0,"CC_4":0,"CC_5":0,"CC_6":0,"CC_7":0,"CC_8":0,"CC_9":0,"CC_10":0,"CC_11":0,"CC_12":0,"CC_13":0,"CC_14":0};
+
+const STORAGE_KEY = 'album_mundial_2026';
+let album = {};
+let sessionLog = [];
+let pendiente = null;
+let tabActual = 'registrar';
+
+function cargarAlbum() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    album = saved ? JSON.parse(saved) : Object.assign({}, BASE);
+  } catch(e) {
+    album = Object.assign({}, BASE);
+  }
+}
+
+function guardarAlbum() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(album)); } catch(e) {}
+}
+
+function getPaises() {
+  const p = {};
+  for (const [cod, val] of Object.entries(album)) {
+    const parts = cod.split('_');
+    const pais = parts.slice(0, parts.length - 1).join('_');
+    if (!p[pais]) p[pais] = { total: 0, tengo: 0 };
+    p[pais].total++;
+    if (val === 1) p[pais].tengo++;
+  }
+  return p;
+}
+
+function renderStats() {
+  const total = Object.keys(album).length;
+  const tengo = Object.values(album).filter(v => v === 1).length;
+  const faltan = total - tengo;
+  const pct = ((tengo / total) * 100).toFixed(1);
+  document.getElementById('sT').textContent = tengo;
+  document.getElementById('sF').textContent = faltan;
+  document.getElementById('sP').textContent = pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+}
+
+function setTab(tab) {
+  tabActual = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['registrar','paises','faltantes'][i] === tab);
+  });
+  document.getElementById('tab-registrar').classList.toggle('visible', tab === 'registrar');
+  document.getElementById('tab-paises').classList.toggle('visible', tab === 'paises');
+  document.getElementById('tab-faltantes').classList.toggle('visible', tab === 'faltantes');
+  if (tab === 'paises') renderPaises('');
+  if (tab === 'faltantes') renderFaltantes();
+}
+
+function renderPaises(filtro) {
+  const paises = getPaises();
+  const grid = document.getElementById('paisesGrid');
+  const entries = Object.entries(paises)
+    .filter(([p]) => !filtro || p.toLowerCase().includes(filtro.toLowerCase()))
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  grid.innerHTML = entries.map(([pais, d]) => {
+    const pct = Math.round((d.tengo / d.total) * 100);
+    const cls = d.tengo === d.total ? 'pais-card completo' : 'pais-card';
+    return `<div class="${cls}" onclick="abrirDetalle('${pais}')">
+      <div class="pais-header">
+        <div class="pais-name">${pais}</div>
+        <div class="pais-count">${d.tengo}/${d.total}</div>
+      </div>
+      <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarPaises() {
+  renderPaises(document.getElementById('paisSearch').value);
+}
+
+function abrirDetalle(pais) {
+  document.getElementById('detallePais').textContent = pais;
+  const claves = Object.keys(album).filter(c => {
+    const parts = c.split('_');
+    return parts.slice(0, parts.length - 1).join('_') === pais;
+  }).sort((a, b) => {
+    const na = parseInt(a.split('_').pop()), nb = parseInt(b.split('_').pop());
+    return na - nb;
+  });
+  const tengo = claves.filter(c => album[c] === 1).length;
+  document.getElementById('detalleCount').textContent = `${tengo} de ${claves.length} cromos`;
+  document.getElementById('cromosGrid').innerHTML = claves.map(cod => {
+    const n = cod.split('_').pop();
+    const cls = album[cod] === 1 ? 'cromo-pill tengo' : 'cromo-pill';
+    return `<div class="${cls}" onclick="toggleCromo('${cod}')">${n}</div>`;
+  }).join('');
+  document.getElementById('detalleOverlay').classList.add('visible');
+}
+
+function toggleCromo(cod) {
+  if (album[cod] === 1) return;
+  album[cod] = 1;
+  guardarAlbum();
+  renderStats();
+  const parts = cod.split('_');
+  const pais = parts.slice(0, parts.length - 1).join('_');
+  abrirDetalle(pais);
+  sessionLog.unshift({ cod, tipo: 'registrada' });
+  renderLog();
+}
+
+function cerrarDetalle(e) {
+  if (e.target === document.getElementById('detalleOverlay')) cerrarDetalleBtn();
+}
+function cerrarDetalleBtn() {
+  document.getElementById('detalleOverlay').classList.remove('visible');
+  if (tabActual === 'paises') renderPaises(document.getElementById('paisSearch').value);
+}
+
+function renderFaltantes() {
+  const faltantes = Object.entries(album).filter(([,v]) => v === 0).sort((a,b) => a[0].localeCompare(b[0]));
+  const el = document.getElementById('faltantesList');
+  if (faltantes.length === 0) { el.innerHTML = '<div class="faltantes-empty">¡Álbum completo! 🏆</div>'; return; }
+  el.innerHTML = faltantes.map(([cod]) => {
+    const parts = cod.split('_');
+    const pais = parts.slice(0, parts.length - 1).join('_');
+    const num = parts[parts.length - 1];
+    return `<div class="faltante-item">
+      <div><div class="faltante-cod">${cod}</div><div class="faltante-pais">${pais} · #${num}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function consultar() {
+  const input = document.getElementById('codInput');
+  const cod = input.value.trim().toUpperCase();
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  document.getElementById('confirmRow').classList.remove('visible');
+  pendiente = null;
+
+  if (!cod) { showResult('noexiste', cod, 'Ingresa un COD primero.'); return; }
+  if (!(cod in album)) { showResult('noexiste', cod, 'No existe en el álbum. Revisa el COD.'); return; }
+  if (album[cod] === 1) {
+    showResult('repetida', cod, 'Repetida — ya la tienes.');
+    sessionLog.unshift({ cod, tipo: 'repetida' });
+    renderLog();
+    input.value = '';
+  } else {
+    showResult('necesitas', cod, 'La necesitas. ¿La registras?');
+    pendiente = cod;
+    document.getElementById('confirmRow').classList.add('visible');
+  }
+}
+
+function showResult(tipo, cod, msg) {
+  const box = document.getElementById('resultBox');
+  box.className = 'result ' + tipo;
+  document.getElementById('rCod').textContent = cod || '';
+  document.getElementById('rMsg').textContent = msg;
+}
+
+function confirmar() {
+  if (!pendiente) return;
+  album[pendiente] = 1;
+  guardarAlbum();
+  showResult('registrada', pendiente, '¡Registrada correctamente!');
+  sessionLog.unshift({ cod: pendiente, tipo: 'registrada' });
+  document.getElementById('confirmRow').classList.remove('visible');
+  document.getElementById('codInput').value = '';
+  document.getElementById('codInput').focus();
+  pendiente = null;
+  renderStats();
+  renderLog();
+}
+
+function descartar() {
+  if (!pendiente) return;
+  showResult('noexiste', pendiente, 'No registrada — negociación pendiente.');
+  sessionLog.unshift({ cod: pendiente, tipo: 'descartada' });
+  document.getElementById('confirmRow').classList.remove('visible');
+  document.getElementById('codInput').value = '';
+  document.getElementById('codInput').focus();
+  pendiente = null;
+  renderLog();
+}
+
+function renderLog() {
+  if (sessionLog.length === 0) return;
+  document.getElementById('logWrap').style.display = 'block';
+  document.getElementById('logList').innerHTML = sessionLog.map(e => {
+    const icon = e.tipo === 'registrada' ? '✓' : e.tipo === 'repetida' ? '↺' : '—';
+    const cls = e.tipo === 'registrada' ? 'badge-reg' : e.tipo === 'repetida' ? 'badge-rep' : 'badge-desc';
+    const label = e.tipo === 'registrada' ? 'nueva' : e.tipo === 'repetida' ? 'repetida' : 'pendiente';
+    return `<div class="log-item">
+      <span class="log-cod">${icon} ${e.cod}</span>
+      <span class="log-badge ${cls}">${label}</span>
+    </div>`;
+  }).join('');
+}
+
+function exportar() {
+  const lines = ['COD,CRO'];
+  for (const [cod, val] of Object.entries(album)) lines.push(`${cod},${val}`);
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ALBUM_2026.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('codInput').addEventListener('keydown', e => { if (e.key === 'Enter') consultar(); });
+
+cargarAlbum();
+renderStats();
+</script>
+</body>
+</html>
